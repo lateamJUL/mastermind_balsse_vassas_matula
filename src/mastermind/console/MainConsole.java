@@ -2,6 +2,7 @@ package mastermind.console;
 
 import java.util.Random;
 import java.util.Scanner;
+import mastermind.modele.Chronometre;
 import mastermind.modele.Combinaison;
 import mastermind.modele.Essai;
 import mastermind.modele.Partie;
@@ -16,11 +17,15 @@ public class MainConsole {
             return;
         }
         Partie partie = new Partie(secret);
+        Chronometre chrono = new Chronometre();
+        chrono.demarrer();
         boolean continuer = true;
         while (continuer) {
             afficherPlateau(partie);
             if (partie.estTerminee()) {
                 afficherFin(partie);
+                chrono.arreter();
+                System.out.println("Temps : " + Chronometre.formater(chrono.getSecondes()));
                 continuer = false;
             } else {
                 continuer = jouerUnTour(partie, clavier);

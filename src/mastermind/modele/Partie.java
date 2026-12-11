@@ -8,10 +8,13 @@ public class Partie {
     public static final String EN_COURS = "en cours";
     public static final String GAGNEE = "gagnee";
     public static final String PERDUE = "perdue";
+    public static final int MAX_INDICES = 2;
 
     private final Combinaison secret;
     private final ArrayList<Essai> essais;
     private String etat;
+    private int indicesDonnes;
+    private final boolean[] positionDonnee = new boolean[Combinaison.TAILLE];
 
     public Partie(Combinaison secret) {
         this.secret = secret;
@@ -53,7 +56,31 @@ public class Partie {
     public boolean estTerminee() {
         return etat.equals(GAGNEE) || etat.equals(PERDUE);
     }
+    public String donnerIndice() {
+        if (estTerminee() || indicesDonnes == MAX_INDICES) {
+            return null;
+        }
+        for (int i = 0; i < Combinaison.TAILLE; i++) {
+            if (!positionDonnee[i] && !estDejaTrouvee(i)) {
+                positionDonnee[i] = true;
+                indicesDonnes++;
+                return "Position " + (i + 1) + " : " + secret.couleurA(i);
+            }
+        }
+        return null;
+    }
 
+    private boolean estDejaTrouvee(int position) {
+        if (essais.isEmpty()) {
+            return false;
+        }
+        Essai dernier = essais.get(essais.size() - 1);
+        return dernier.getProposition().couleurA(position).equals(secret.couleurA(position));
+    }
+
+    public int getIndicesRestants() {
+        return MAX_INDICES - indicesDonnes;
+    }
     public String getSecretRevele() {
         if (!estTerminee()) {
             return "? ? ? ?";

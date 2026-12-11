@@ -9,8 +9,13 @@ import mastermind.modele.Partie;
 public class MainConsole {
 
     public static void main(String[] args) {
-        Partie partie = new Partie(choisirSecret(args));
         Scanner clavier = new Scanner(System.in);
+        Combinaison secret = choisirSecret(args, clavier);
+        if (secret == null) {
+            System.out.println("Entrée fermée, fin du programme.");
+            return;
+        }
+        Partie partie = new Partie(secret);
         boolean continuer = true;
         while (continuer) {
             afficherPlateau(partie);
@@ -23,12 +28,38 @@ public class MainConsole {
         }
     }
 
-    static Combinaison choisirSecret(String[] args) {
-        boolean demo = args.length > 0 && "--demo".equals(args[0]);
-        if (demo) {
+    static Combinaison choisirSecret(String[] args, Scanner clavier) {
+        String mode = args.length > 0 ? args[0] : "";
+        if ("--demo".equals(mode)) {
             return new Combinaison("RBRV");
         }
+        if ("--2joueurs".equals(mode)) {
+            return demanderSecret(clavier);
+        }
         return Combinaison.tirer(new Random());
+    }
+
+    static Combinaison demanderSecret(Scanner clavier) {
+        System.out.println("Mode 2 joueurs : le joueur 1 choisit le secret, le joueur 2 ne regarde pas.");
+        while (true) {
+            System.out.print("Joueur 1, entrez le secret (4 couleurs parmi R, B, V, J, O, M) : ");
+            if (!clavier.hasNextLine()) {
+                return null;
+            }
+            String saisie = clavier.nextLine();
+            if (Combinaison.estValide(saisie)) {
+                cacherSecret();
+                return new Combinaison(Combinaison.normaliser(saisie));
+            }
+            System.out.println("Secret invalide, recommencez.");
+        }
+    }
+
+    static void cacherSecret() {
+        for (int i = 0; i < 50; i++) {
+            System.out.println();
+        }
+        System.out.println("Secret enregistré. Joueur 2, à vous de jouer !");
     }
 
     static boolean jouerUnTour(Partie partie, Scanner clavier) {
